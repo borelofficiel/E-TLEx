@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useCart } from "@/app/context/CartContext";
+import { useCart } from "../context/CartContext";
 import {
   CreditCard,
   Smartphone,
@@ -79,13 +79,52 @@ export function Payment() {
 
     setIsProcessing(true);
 
-    // Simulate payment processing
-    setTimeout(() => {
-      setIsProcessing(false);
-      setOrderComplete(true);
-      toast.success("Commande validée avec succès !");
-      clearCart();
-    }, 2500);
+   setTimeout(async () => {
+
+  const orderId = sessionStorage.getItem("orderId");
+
+  try {
+  const orderId = sessionStorage.getItem("orderId");
+
+  if (!orderId) {
+    toast.error("Impossible de récupérer la commande. Réessayez.");
+    setIsProcessing(false);
+    return;
+  }
+
+  const response = await fetch("http://127.0.0.1:8000/payment", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      order_id: orderId,
+      payment_method: paymentMethod,
+      phone: mobileNumber
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    toast.error(data.message || "Erreur lors du paiement");
+    setIsProcessing(false);
+    return;
+  }
+
+  toast.success("Paiement effectué avec succès !");
+  setOrderComplete(true);
+  clearCart();
+} catch (error) {
+  console.error(error);
+  toast.error("Impossible de confirmer le paiement. Vérifiez le serveur.");
+  setIsProcessing(false);
+}
+
+  setIsProcessing(false);
+  setOrderComplete(true);
+  toast.success("Paiement effectué avec succès !");
+  clearCart();
+
+}, 2500);
   };
 
   if (orderComplete) {

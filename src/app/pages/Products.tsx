@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
 import { useParams, useSearchParams } from "react-router";
-import { ProductCard } from "@/app/components/ProductCard";
-import { products, categories } from "@/app/data/products";
+import { ProductCard } from "../components/ProductCard";
+import { products, categories } from "../data/products";
+
 import { SlidersHorizontal } from "lucide-react";
 
 export function Products() {

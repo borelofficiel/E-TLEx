@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useCart } from "@/app/context/CartContext";
-import { ArrowRight, ArrowLeft, MapPin, User, Phone, Mail } from "lucide-react";
-import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
+import { useCart } from "../context/CartContext";
+import { ArrowRight, ArrowLeft, MapPin, User } from "lucide-react";
+import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 
 export function Checkout() {
+
   const navigate = useNavigate();
   const { items, getTotalPrice } = useCart();
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -34,14 +36,65 @@ export function Checkout() {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  /*
+  ==========================
+  ENVOI DE COMMANDE AU BACKEND
+  ==========================
+  */
+
+  const handleSubmit = async (e: React.FormEvent) => {
+
     e.preventDefault();
-    
-    // Store checkout data for payment page
-    sessionStorage.setItem("checkoutData", JSON.stringify(formData));
-    
-    // Navigate to payment
-    navigate("/payment");
+
+    const orderData = {
+      customer_name: formData.firstName + " " + formData.lastName,
+      email: formData.email,
+      phone: formData.phone,
+      address: formData.address,
+      city: formData.city,
+      payment_method: "pending",
+      total: totalAmount,
+
+      items: items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        quantity: item.quantity,
+        price: item.price
+      }))
+    };
+
+    try {
+
+      const response = await fetch("http://127.0.0.1:8000/api/orders", {
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(orderData)
+
+      });
+
+const data = await response.json();
+
+console.log("Commande envoyée :", data);
+
+// on garde l'id de la commande
+sessionStorage.setItem("orderId", data.id);
+
+// sauvegarde infos client
+sessionStorage.setItem("checkoutData", JSON.stringify(formData));
+
+navigate("/payment");
+
+    } catch (error) {
+
+      console.error("Erreur lors de la commande :", error);
+
+    }
+
   };
 
   if (items.length === 0) {
@@ -61,12 +114,16 @@ export function Checkout() {
 
   return (
     <div className="bg-gray-50 min-h-screen">
+
       {/* Header */}
+
       <div className="bg-white border-b">
         <div className="container mx-auto px-4 py-6">
+
           <h1 className="text-3xl font-bold text-gray-900">
             Validation de commande
           </h1>
+
           <div className="flex items-center gap-2 mt-2 text-sm text-gray-600">
             <span className="text-red-600 font-semibold">1. Informations</span>
             <span>→</span>
@@ -74,244 +131,192 @@ export function Checkout() {
             <span>→</span>
             <span>3. Confirmation</span>
           </div>
+
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-8">
+
         <form onSubmit={handleSubmit}>
+
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Form */}
+
+            {/* FORMULAIRE */}
+
             <div className="lg:col-span-2 space-y-6">
-              {/* Personal Information */}
+
               <div className="bg-white rounded-xl border border-gray-200 p-6">
+
                 <div className="flex items-center gap-3 mb-6">
+
                   <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
                     <User className="w-5 h-5 text-red-600" />
                   </div>
+
                   <h2 className="text-xl font-bold text-gray-900">
                     Informations personnelles
                   </h2>
+
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-900 mb-2">
-                      Prénom <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="firstName"
-                      value={formData.firstName}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-600"
-                      placeholder="Votre prénom"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-900 mb-2">
-                      Nom <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="lastName"
-                      value={formData.lastName}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-600"
-                      placeholder="Votre nom"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-900 mb-2">
-                      Téléphone <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-600"
-                      placeholder="+225 07 00 00 00 00"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-900 mb-2">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-600"
-                      placeholder="votre@email.com"
-                    />
-                  </div>
+
+                  <input
+                    type="text"
+                    name="firstName"
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    placeholder="Prénom"
+                    required
+                    className="border p-3 rounded"
+                  />
+
+                  <input
+                    type="text"
+                    name="lastName"
+                    value={formData.lastName}
+                    onChange={handleChange}
+                    placeholder="Nom"
+                    required
+                    className="border p-3 rounded"
+                  />
+
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="Téléphone"
+                    required
+                    className="border p-3 rounded"
+                  />
+
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Email"
+                    className="border p-3 rounded"
+                  />
+
                 </div>
+
               </div>
 
-              {/* Delivery Address */}
-              <div className="bg-white rounded-xl border border-gray-200 p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                    <MapPin className="w-5 h-5 text-red-600" />
-                  </div>
-                  <h2 className="text-xl font-bold text-gray-900">
-                    Adresse de livraison
-                  </h2>
-                </div>
+              {/* Adresse */}
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-900 mb-2">
-                      Adresse complète <span className="text-red-600">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-600"
-                      placeholder="Numéro, rue, quartier"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-900 mb-2">
-                        Ville <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="city"
-                        value={formData.city}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-600"
-                        placeholder="Abidjan"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-900 mb-2">
-                        Code postal
-                      </label>
-                      <input
-                        type="text"
-                        name="postalCode"
-                        value={formData.postalCode}
-                        onChange={handleChange}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-600"
-                        placeholder="00225"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-900 mb-2">
-                      Informations complémentaires
-                    </label>
-                    <textarea
-                      name="additionalInfo"
-                      value={formData.additionalInfo}
-                      onChange={handleChange}
-                      rows={3}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-600"
-                      placeholder="Instructions de livraison, point de repère..."
-                    />
-                  </div>
-                </div>
+              <div className="bg-white rounded-xl border border-gray-200 p-6">
+
+                <input
+                  type="text"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleChange}
+                  placeholder="Adresse"
+                  required
+                  className="border p-3 rounded w-full mb-4"
+                />
+
+                <input
+                  type="text"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleChange}
+                  placeholder="Ville"
+                  required
+                  className="border p-3 rounded w-full"
+                />
+
               </div>
 
               {/* Navigation */}
-              <div className="flex items-center justify-between">
+
+              <div className="flex justify-between">
+
                 <button
                   type="button"
                   onClick={() => navigate("/cart")}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-gray-700 hover:text-red-600 font-semibold"
+                  className="flex items-center gap-2"
                 >
                   <ArrowLeft className="w-5 h-5" />
-                  Retour au panier
+                  Retour
                 </button>
 
                 <button
                   type="submit"
                   disabled={!isFormValid()}
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="bg-red-600 text-white px-8 py-4 rounded-lg"
                 >
                   Continuer vers le paiement
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-5 h-5 inline ml-2" />
                 </button>
+
               </div>
+
             </div>
 
-            {/* Order Summary */}
-            <div className="lg:col-span-1">
-              <div className="bg-white rounded-xl border border-gray-200 p-6 sticky top-24">
-                <h2 className="text-xl font-bold text-gray-900 mb-6">
+            {/* RÉCAPITULATIF COMMANDE */}
+
+            <div>
+
+              <div className="bg-white rounded-xl border p-6">
+
+                <h2 className="text-xl font-bold mb-4">
                   Récapitulatif
                 </h2>
 
-                {/* Items */}
-                <div className="space-y-3 mb-6 max-h-64 overflow-y-auto">
-                  {items.map((item) => (
-                    <div key={item.id} className="flex gap-3">
-                      <div className="w-16 h-16 flex-shrink-0">
-                        <ImageWithFallback
-                          src={item.image}
-                          alt={item.name}
-                          className="w-full h-full object-cover rounded-lg"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-semibold text-gray-900 truncate">
-                          {item.name}
-                        </h3>
-                        <p className="text-xs text-gray-500">
-                          Qté: {item.quantity}
-                        </p>
-                        <p className="text-sm font-semibold text-red-600">
-                          {formatPrice(item.price * item.quantity)}
-                        </p>
-                      </div>
+                {items.map((item) => (
+
+                  <div key={item.id} className="flex gap-3 mb-4">
+
+                    <div className="w-16 h-16">
+
+                      <ImageWithFallback
+                        src={item.image}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
+
                     </div>
-                  ))}
+
+                    <div>
+
+                      <p className="font-semibold">
+                        {item.name}
+                      </p>
+
+                      <p>
+                        Qté : {item.quantity}
+                      </p>
+
+                      <p className="text-red-600 font-bold">
+                        {formatPrice(item.price * item.quantity)}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                ))}
+
+                <hr className="my-4"/>
+
+                <div className="flex justify-between font-bold text-lg">
+                  <span>Total</span>
+                  <span>{formatPrice(totalAmount)}</span>
                 </div>
 
-                {/* Totals */}
-                <div className="border-t pt-4 space-y-3">
-                  <div className="flex justify-between text-gray-600">
-                    <span>Sous-total</span>
-                    <span className="font-semibold">
-                      {formatPrice(getTotalPrice())}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-gray-600">
-                    <span>Livraison</span>
-                    <span className="font-semibold">
-                      {shippingCost === 0 ? (
-                        <span className="text-green-600">Gratuite</span>
-                      ) : (
-                        formatPrice(shippingCost)
-                      )}
-                    </span>
-                  </div>
-                  <div className="border-t pt-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-lg font-semibold text-gray-900">
-                        Total
-                      </span>
-                      <span className="text-2xl font-bold text-red-600">
-                        {formatPrice(totalAmount)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
               </div>
+
             </div>
+
           </div>
+
         </form>
+
       </div>
+
     </div>
   );
 }

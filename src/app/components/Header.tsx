@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ShoppingCart, Search, Menu, X } from "lucide-react";
 
+//image du logo
+
+
 // Après (chemins relatifs corrects)
 import { useCart } from "../context/CartContext";
 import { categories } from "../data/products";
@@ -35,9 +38,9 @@ export function Header() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
             <img 
-              src="‪C:\Users\PC MARKET\Downloads\photo_6039561361165061310_y.jpeg" 
+              src="LOGO1.jpeg" 
               alt="E-Shop Logo" 
-              className="w-10 h-10 object-cover rounded-lg"
+              className="w-30 h-30 object-contain"
             />
             <span className="text-xl font-bold text-gray-900 hidden md:block">
               E-Shop
